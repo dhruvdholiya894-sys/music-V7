@@ -3,132 +3,135 @@ import { MusicContext } from "../Context";
 
 function Card({ element }) {
   const musicContext = useContext(MusicContext);
-  const likedMusic = musicContext.likedMusic;
+
+  const likedMusic = musicContext.likedMusic || [];
   const setlikedMusic = musicContext.setLikedMusic;
-  const pinnedMusic = musicContext.pinnedMusic;
+
+  const pinnedMusic = musicContext.pinnedMusic || [];
   const setpinnedMusic = musicContext.setPinnedMusic;
 
+  // ✅ PIN FUNCTION FIXED
   const handlePin = () => {
-    let pinnedMusic = localStorage.getItem("pinnedMusic");
-    pinnedMusic = JSON.parse(pinnedMusic);
-    let updatedPinnedMusic = [];
-    if (pinnedMusic.some((item) => item.id === element.id)) {
-      updatedPinnedMusic = pinnedMusic.filter((item) => item.id !== element.id);
-      setpinnedMusic(updatedPinnedMusic);
-      localStorage.setItem("pinnedMusic", JSON.stringify(updatedPinnedMusic));
+    let storedPinned =
+      JSON.parse(localStorage.getItem("pinnedMusic")) || [];
+
+    let updatedPinnedMusic;
+
+    if (storedPinned.some((item) => item.id === element.id)) {
+      updatedPinnedMusic = storedPinned.filter(
+        (item) => item.id !== element.id
+      );
     } else {
-      if (pinnedMusic.length >= 4) {
+      if (storedPinned.length >= 4) {
+        alert("Maximum 4 songs can be pinned");
+        return;
       }
-      updatedPinnedMusic = pinnedMusic;
-      updatedPinnedMusic.push(element);
-      setpinnedMusic(updatedPinnedMusic);
-      localStorage.setItem("pinnedMusic", JSON.stringify(updatedPinnedMusic));
+      updatedPinnedMusic = [...storedPinned, element];
     }
+
+    setpinnedMusic(updatedPinnedMusic);
+    localStorage.setItem(
+      "pinnedMusic",
+      JSON.stringify(updatedPinnedMusic)
+    );
   };
 
+  // ✅ LIKE FUNCTION FIXED
   const handleLike = () => {
-    let likedMusic = localStorage.getItem("likedMusic");
-    likedMusic = JSON.parse(likedMusic);
-    let updatedLikedMusic = [];
-    if (likedMusic.some((item) => item.id === element.id)) {
-      updatedLikedMusic = likedMusic.filter((item) => item.id !== element.id);
-      setlikedMusic(updatedLikedMusic);
-      localStorage.setItem("likedMusic", JSON.stringify(updatedLikedMusic));
+    let storedLiked =
+      JSON.parse(localStorage.getItem("likedMusic")) || [];
+
+    let updatedLikedMusic;
+
+    if (storedLiked.some((item) => item.id === element.id)) {
+      updatedLikedMusic = storedLiked.filter(
+        (item) => item.id !== element.id
+      );
     } else {
-      updatedLikedMusic = likedMusic;
-      updatedLikedMusic.push(element);
-      setlikedMusic(updatedLikedMusic);
-      localStorage.setItem("likedMusic", JSON.stringify(updatedLikedMusic));
+      updatedLikedMusic = [...storedLiked, element];
     }
+
+    setlikedMusic(updatedLikedMusic);
+    localStorage.setItem(
+      "likedMusic",
+      JSON.stringify(updatedLikedMusic)
+    );
   };
 
+  // ✅ SAFE useEffect
   useEffect(() => {
-    const localLikedMusic = JSON.parse(localStorage.getItem("likedMusic"));
-    setlikedMusic(localLikedMusic);
+    const localLiked =
+      JSON.parse(localStorage.getItem("likedMusic")) || [];
+    setlikedMusic(localLiked);
   }, [setlikedMusic]);
 
   return (
-    <div key={element.id} className="col-lg-3 col-md-6 py-2">
+    <div className="col-lg-3 col-md-6 py-2">
       <div className="card">
         <div className="ratio ratio-1x1 bg-secondary bg-opacity-25">
           <img
-            src={element.album.images[0].url}
+            src={element.album?.images?.[0]?.url}
             className="card-img-top"
-            alt="..."
+            alt="cover"
           />
         </div>
 
         <div className="card-body">
           <h5 className="card-title d-flex justify-content-between">
             {element.name}
-            <div className="add-options d-flex align-items-start">
-              {pinnedMusic.some((item) => item.id === element.id) ? (
-                <button
-                  onClick={handlePin}
-                  className="btn btn-outline-dark mx-1"
-                >
-                  <i className="bi bi-pin-angle-fill"></i>
-                </button>
-              ) : (
-                <button
-                  onClick={handlePin}
-                  className="btn btn-outline-dark mx-1"
-                >
-                  <i className="bi bi-pin-angle"></i>
-                </button>
-              )}
-              {likedMusic.some((item) => item.id === element.id) ? (
-                <button onClick={handleLike} className="btn btn-outline-dark">
-                  <i className="bi bi-heart-fill text-danger"></i>
-                </button>
-              ) : (
-                <button onClick={handleLike} className="btn btn-outline-dark">
-                  <i className="bi bi-heart"></i>
-                </button>
-              )}
-              {
-              <div className="dropdown mx-1">
-                <button
-                  className="btn btn-secondary dropdown-toggle"
-                  type="button"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                >
-                  <i className="bi bi-list"></i>
-                </button>
-                <ul className="dropdown-menu">
-                  <li>
-                    {pinnedMusic.some((item) => item.id === element.id) ? (
-                      <button
-                        onClick={handlePin}
-                        className="dropdown-item text-secondary"
-                      >
-                        Unpin
-                      </button>
-                    ) : (
-                      <button
-                        onClick={handlePin}
-                        className="dropdown-item text-secondary"
-                      >
-                        Pin
-                      </button>
-                    )}
-                  </li>
 
-                  <li>
-                    <button className="dropdown-item text-secondary">
-                      Your Playlist
-                    </button>
-                  </li>
-                </ul>
-              </div> */}
+            <div className="d-flex">
+              {/* PIN BUTTON */}
+              <button
+                onClick={handlePin}
+                className="btn btn-outline-dark mx-1"
+              >
+                <i
+                  className={
+                    pinnedMusic.some((item) => item.id === element.id)
+                      ? "bi bi-pin-angle-fill"
+                      : "bi bi-pin-angle"
+                  }
+                ></i>
+              </button>
+
+              {/* LIKE BUTTON */}
+              <button
+                onClick={handleLike}
+                className="btn btn-outline-dark"
+              >
+                <i
+                  className={
+                    likedMusic.some((item) => item.id === element.id)
+                      ? "bi bi-heart-fill text-danger"
+                      : "bi bi-heart"
+                  }
+                ></i>
+              </button>
             </div>
           </h5>
-          <p className="card-text">Artist: {element.album.artists[0].name}</p>
+
           <p className="card-text">
-            Release date: {element.album.release_date}
+            Artist: {element.album?.artists?.[0]?.name}
           </p>
-          <audio src={element.preview_url} controls className="w-100"></audio>
+
+          <p className="card-text">
+            Release date: {element.album?.release_date}
+          </p>
+
+          {/* ✅ AUDIO SAFE RENDER */}
+          {element.preview_url ? (
+            <audio controls className="w-100">
+              <source
+                src={element.preview_url}
+                type="audio/mpeg"
+              />
+            </audio>
+          ) : (
+            <p className="text-danger">
+              Preview not available
+            </p>
+          )}
         </div>
       </div>
     </div>
