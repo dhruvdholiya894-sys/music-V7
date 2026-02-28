@@ -86,7 +86,7 @@ function Card({ element }) {
                   <i className="bi bi-heart"></i>
                 </button>
               )}
-              {/* 
+              {
               <div className="dropdown mx-1">
                 <button
                   className="btn btn-secondary dropdown-toggle"
